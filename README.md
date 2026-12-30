@@ -1,10 +1,34 @@
-# AI-Enhanced Intelligent Sensor System - Autonomous Hospital Delivery Robot
-### B.Tech Project | Webots R2025a | Python 3.10
+# Hospital delivery robot in Webots
 
-A delivery robot (an E-puck, scale 1:8 = a 0.6 m robot) drives through a **3-floor hospital** - from any room to any room,
-across floors by lift - without colliding with walls, furniture, nurses or medicine trolleys.
+A simulated e-puck plans deliveries across three floors. A* chooses a route through rooms and lifts. A local navigator reacts to people and trolleys. Random Forest and SVM classifiers learn to imitate its actions.
 
-Floor plans: `results/sample_offline_run/hospital_floor_plans.png`
+[Mission animation](results/sample_offline_run/mission_animation.gif) · [Floor plans](results/sample_offline_run/hospital_floor_plans.png) · [Evaluation code](experiments/mission_holdout.py) · [Raw scores](results/mission_holdout.json)
+
+## How well do the models recognize STOP?
+
+In the original chronological split, the test segment contained zero STOP examples. This second experiment puts entire simulated missions on opposite sides of the split. Six training missions (seeds 101–106) provide 4,076 labelled steps. Four test missions (seeds 301–304) provide 4,082 steps, including 90 STOP labels.
+
+| Classifier | Accuracy | Macro-F1 | STOP recall | False STOPs |
+|---|---:|---:|---:|---:|
+| Most frequent action | 60.85% | 0.189 | 0/90 | 0 |
+| Random Forest | 81.75% | 0.694 | 37/90 | 10 |
+| SVM | 71.95% | 0.580 | 47/90 | 133 |
+
+The SVM recovered 10 additional STOP labels and made 123 more false STOP predictions. The Random Forest confused 46 STOP labels with RIGHT. Both models need more evaluation on rare actions before relying on these predictions.
+
+These are pooled action matches against the simulator’s navigator. Nearby steps are correlated, and a single test mission contributes 50 of the 90 STOP labels. Each mission runs its own online controller. Separate offline classifiers are fitted only on the six training buffers. This measures imitation, and says little on its own about collision avoidance in a physical robot.
+
+### Reproduce without the Webots GUI
+
+Run from the repository root. The reference holdout used Python 3.12, NumPy 2.3.5 and scikit-learn 1.8.0. The camera is unused in this offline simulation.
+
+```bash
+python -m pip install -r requirements.txt
+python tools/check_world.py
+python experiments/mission_holdout.py
+```
+
+The last command writes `results/mission_holdout.json` with per-mission support and confusion matrices. Rows are navigator actions and columns are model predictions. The full simulator setup and earlier chronological comparison follow below.
 
 ---
 
@@ -106,7 +130,7 @@ python experiments/model_comparison.py       # Random Forest vs SVM + speed prof
 
 | Test | Result |
 |---|---|
-| `tools/check_world.py`: layout + world file (overlaps, door widths, reachability, lift lobbies, 240 objects match the file) | 14 / 14 checks pass |
+| `tools/check_world.py`: layout + world file (overlaps, door widths, reachability, lift lobbies, 240 objects match the file) | All layout and world checks pass |
 | **Random missions**, normal traffic - fresh seeds 2001-2120 | **120 / 120** reach the goal, 0 collisions, mean 71 s |
 | **Random missions, stress: nobody ever brakes** - fresh seeds 2001-2180 | **180 / 180**, 0 collisions (closest approach 0.2 cm) |
 | Random missions with Random Forest + SVM on - fresh seeds 2001-2045 | **45 / 45**, 0 collisions |
@@ -139,7 +163,7 @@ python experiments/mission_preview.py                         # where random mis
 
 ## 7. Limits - please read
 
-* **Not run in real Webots.** Everything Webots-specific is untested there: the generated world file (checked for structure
+* **The reported benchmarks ran outside Webots.** Webots-specific operations remain unverified here, including the generated world file (checked for structure
   and against the model, not loaded), `getSelf()` / `resetPhysics()` / teleporting the robot, moving the pads and the
   viewpoint, `setCustomData`, `setLabel`, `importMFNodeFromString` (trail). If the robot cannot be placed it falls back to
   the demo mission and prints a warning; HUD, trail and camera follow are decoration and fail silently.
@@ -161,7 +185,7 @@ ai/navigator.py                      local planner       ai/motion_predictor.py 
 ai/ml_path_planner.py  svm_planner.py   Random Forest + SVM      ai/robot_brain.py   full pipeline
 ai/perception.py  sensor_fusion.py  decision_engine.py  data_logger.py
 tools/generate_world.py              writes the .wbt from hospital.py      tools/check_world.py   validation / debugging
-experiments/                         headless_validation, perpendicular_test, benchmark, model_comparison, plots
+experiments/                         headless_validation, perpendicular_test, benchmark, model_comparison, mission_holdout
 results/                             CSV + plots of your runs;   sample_offline_run/ = examples
 ```
 
@@ -180,4 +204,3 @@ Edit `ai/hospital.py` (rooms, furniture templates, people, lifts, `TROLLEY_NEVER
 | No HUD / trail / camera jump | Decoration only; the mission still runs. |
 
 Device names (E-puck): `left wheel motor`, `right wheel motor`, `ps0..ps7`, `rs0..rs23`, `camera`, `gps`, `inertial unit`.
-"# AI-Robot-Sensor-Webots" 

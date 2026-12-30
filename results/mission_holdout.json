@@ -1,0 +1,169 @@
+{
+  "train": [
+    {
+      "seed": 101,
+      "samples": 612,
+      "stop": 7
+    },
+    {
+      "seed": 102,
+      "samples": 640,
+      "stop": 0
+    },
+    {
+      "seed": 103,
+      "samples": 850,
+      "stop": 1
+    },
+    {
+      "seed": 104,
+      "samples": 603,
+      "stop": 7
+    },
+    {
+      "seed": 105,
+      "samples": 1020,
+      "stop": 0
+    },
+    {
+      "seed": 106,
+      "samples": 351,
+      "stop": 17
+    }
+  ],
+  "test": [
+    {
+      "seed": 301,
+      "samples": 1076,
+      "stop": 31
+    },
+    {
+      "seed": 302,
+      "samples": 893,
+      "stop": 9
+    },
+    {
+      "seed": 303,
+      "samples": 961,
+      "stop": 0
+    },
+    {
+      "seed": 304,
+      "samples": 1152,
+      "stop": 50
+    }
+  ],
+  "models": {
+    "Most frequent": {
+      "accuracy": 0.6085252327290543,
+      "macro_f1": 0.18915625951873286,
+      "stop_recall": 0.0,
+      "labels": [
+        "FORWARD",
+        "LEFT",
+        "RIGHT",
+        "STOP"
+      ],
+      "confusion_matrix": [
+        [
+          2484,
+          0,
+          0,
+          0
+        ],
+        [
+          640,
+          0,
+          0,
+          0
+        ],
+        [
+          868,
+          0,
+          0,
+          0
+        ],
+        [
+          90,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "Random Forest": {
+      "accuracy": 0.8174914257716805,
+      "macro_f1": 0.6941517102603697,
+      "stop_recall": 0.4111111111111111,
+      "labels": [
+        "FORWARD",
+        "LEFT",
+        "RIGHT",
+        "STOP"
+      ],
+      "confusion_matrix": [
+        [
+          2388,
+          83,
+          13,
+          0
+        ],
+        [
+          167,
+          430,
+          39,
+          4
+        ],
+        [
+          253,
+          127,
+          482,
+          6
+        ],
+        [
+          0,
+          7,
+          46,
+          37
+        ]
+      ]
+    },
+    "SVM": {
+      "accuracy": 0.719500244977952,
+      "macro_f1": 0.58034538980197,
+      "stop_recall": 0.5222222222222223,
+      "labels": [
+        "FORWARD",
+        "LEFT",
+        "RIGHT",
+        "STOP"
+      ],
+      "confusion_matrix": [
+        [
+          2005,
+          259,
+          213,
+          7
+        ],
+        [
+          153,
+          371,
+          107,
+          9
+        ],
+        [
+          154,
+          83,
+          514,
+          117
+        ],
+        [
+          1,
+          9,
+          33,
+          47
+        ]
+      ]
+    }
+  }
+}
