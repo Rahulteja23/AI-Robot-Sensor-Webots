@@ -23,10 +23,13 @@ These are pooled action matches against the simulator’s navigator. Nearby step
 Run from the repository root. The reference holdout used Python 3.12, NumPy 2.3.5 and scikit-learn 1.8.0. The camera is unused in this offline simulation.
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-offline.txt
 python tools/check_world.py
+python -m unittest discover -s tests -v
 python experiments/mission_holdout.py
 ```
+
+The [offline tests](tests/test_navigation.py) replay mission IDs, check route clearance and lift connections, and drive one simulated delivery with ML enabled. They also check that missing STOP examples are distinguished from zero recall and recompute the saved scores from the confusion matrices. The [workflow](.github/workflows/offline.yml) runs these tests and the world checks on each review branch push.
 
 The last command writes `results/mission_holdout.json` with per-mission support and confusion matrices. Rows are navigator actions and columns are model predictions. The full simulator setup and earlier chronological comparison follow below.
 
